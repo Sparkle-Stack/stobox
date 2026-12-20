@@ -1,0 +1,53 @@
+{
+  "formatVersion": 1,
+  "source": {
+    "id": "local.guide.lantern",
+    "label": "纸灯 · Lantern",
+    "description": "离线示例 / Offline demo · Search: Lantern",
+    "version": 1,
+    "capabilities": [
+      "search",
+      "detail",
+      "catalog",
+      "chapter-text",
+      "download"
+    ],
+    "requiredHostCapabilities": [
+      "novel.contract.v1"
+    ]
+  },
+  "module": {
+    "sourceId": "local.guide.lantern",
+    "label": "纸灯 · Lantern",
+    "domain": "novel",
+    "resultProtocolVersion": 1,
+    "sourceCodeSha256": "2f9fccb5c0cf28a685bdb30a89f083dd08a2a1a1b5a4c8958d85b629ff32e079",
+    "version": 1,
+    "enabled": true,
+    "protocolVersion": 2,
+    "engine": "quickjs-kt",
+    "engineVersion": "1.0.15",
+    "capabilities": [
+      "search",
+      "detail",
+      "catalog",
+      "chapter-text"
+    ],
+    "requiredHostCapabilities": [
+      "novel.contract.v1"
+    ],
+    "networkPolicy": {
+      "allowedMethods": [
+        "GET"
+      ],
+      "allowedRoutes": [
+        {
+          "method": "GET",
+          "path": "/unused"
+        }
+      ]
+    },
+    "credentials": {},
+    "sourceCode": "const manifest = {\n  sourceId: \"local.guide.lantern\", label: \"纸灯 · Lantern\",\n  domain: \"novel\", protocolVersion: 2, resultProtocolVersion: 1,\n  capabilities: [\"search\", \"detail\", \"catalog\", \"chapter-text\"],\n  requiredHostCapabilities: [\"novel.contract.v1\"]\n}\nconst sourceId = manifest.sourceId\nconst books = [\n  {sourceId, bookId: \"b1\", title: \"纸灯 · Lantern I\", author: \"林 / Lin\", status: \"完结\"},\n  {sourceId, bookId: \"b2\", title: \"纸灯 · Lantern II\", author: \"林 / Lin\", status: \"连载\"}\n]\nfunction lookup(bookId) {\n  const book = books.find(b => b.bookId === bookId)\n  if (!book) throw new Error(\"Unknown book\")\n  return book\n}\nasync function search(ctx, {query, page, cursor}) {\n  const hits = books.filter(b => b.title.toLowerCase().includes(query.toLowerCase()))\n  const offset = page - 1\n  if (cursor != null && cursor !== String(offset)) throw new Error(\"Bad cursor\")\n  const hasMore = page < hits.length\n  return {sourceId, query, page, items: hits.slice(offset, offset + 1),\n          hasMore, nextCursor: hasMore ? String(page) : null, totalCount: hits.length}\n}\nasync function detail(ctx, {bookId}) {\n  const b = lookup(bookId)\n  return {...b, categories: [\"短篇 / Short fiction\"], latestChapterTitle: \"桥 / Bridge\",\n          description: b.bookId === \"b1\" ? \"灯亮了。 / A light comes on.\" : \"灯归来。 / The light returns.\"}\n}\nasync function catalog(ctx, {bookId}) {\n  lookup(bookId)\n  return {sourceId, bookId, chapters: [\n    {chapterId: \"c1\", title: \"渡口 / Ferry\", volume: \"I\", order: 0},\n    {chapterId: \"c2\", title: \"桥 / Bridge\", volume: \"II\", order: 1}\n  ]}\n}\nasync function chapter(ctx, {bookId, chapterId, title, purpose}) {\n  const b = lookup(bookId)\n  const lines = chapterId === \"c1\" ? [\"船靠岸了。\", \"The boat reached the shore.\"]\n              : chapterId === \"c2\" ? [\"桥上亮起一盏纸灯。\", \"A lantern lit the bridge.\"]\n              : null\n  if (!lines) throw new Error(\"Unknown chapter\")\n  return {sourceId, bookId, chapterId, title, paragraphs: [b.title, ...lines], images: []}\n}\n"
+  }
+}
