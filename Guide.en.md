@@ -776,7 +776,7 @@ Chapter [normal, split, final part, images, failure or restricted pages]
 Acceptance [test query, expected title, first two chapters, short sample to verify]
 
 List verified field mappings and missing evidence first. Ask for the fewest missing samples needed.
-Do not invent endpoints, selectors, parameters, keys or live results. Respect access restrictions.
+Do not invent endpoints, selectors, parameters, keys or live results. 
 Use the handbook header, manifest, four named async functions and a narrow network policy.
 Use stable string IDs. Support direct detail and chapter calls. Echo query and page exactly.
 Preserve real empty searches. Throw sanitized errors. Detect repeated cursors and incomplete chapters.
